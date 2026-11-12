@@ -72,3 +72,25 @@ export function thousands(n: number): string {
 export function usd(n: number): string {
   return n >= 1 ? `$${n.toFixed(2)}` : `$${n.toFixed(3)}`
 }
+
+/** "/home/kpra/projects/x" → "~/projects/x"; "C:\Users\kpra\x" → "~\x". Other paths stay as they are. */
+export function tildify(path: string): string {
+  return path
+    .replace(/^\/home\/[^/]+(?=\/|$)/, "~")
+    .replace(/^\/root(?=\/|$)/, "~")
+    .replace(/^[A-Za-z]:\\Users\\[^\\]+(?=\\|$)/, "~")
+}
+
+/** 75000 ms → "1m 15s", 3_700_000 → "1h 1m". */
+export function duration(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000))
+  if (s < 60) return `${s}s`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ${s % 60}s`
+  return `${Math.floor(m / 60)}h ${m % 60}m`
+}
+
+/** Every token a step or a session used: input, cache, output and reasoning. */
+export function totalTokens(tokens: Tokens): number {
+  return contextTokens(tokens)
+}

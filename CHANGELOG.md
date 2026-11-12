@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-11-12
+
+### Added
+
+- The session's working directory in the bar, right-aligned before the branch, with `~` for the home folder.
+- **Sub-agents** in the Status tab: one row per sub-agent session at every level, with agent, model and effort,
+  session ID, tokens, cache hit rate, duration, a running mark, and cost.
+- Session duration, total tokens, and the cost of the session alone and with sub-agents.
+
+### Changed
+
+- The Status tab shows its numbers in a narrower block, labels on the left and values next to them.
+  The order is: last step, session, sub-agents, Copilot.
+
 ## [0.3.0] - 2026-11-12
 
 ### Added

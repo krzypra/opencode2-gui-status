@@ -16,7 +16,7 @@ Claude Opus 5.5 high │ ctx ▮▯▯ 42k/200k │ $0.310 │ hit 87% ↑ │ R
   wrote it, or `cold`. The time to live is assumed (5 minutes, option `cacheTtlMinutes`).
 - **Copilot**: GitHub Copilot premium requests used this month. Green under 50 %, yellow under 80 %, then red.
 
-The segments are left-aligned, in this order. The branch of the session's directory is right-aligned. The bar shows the session that is open. A click on the bar
+The segments are left-aligned, in this order. The working directory of the session and its branch are right-aligned. The bar shows the session that is open. A click on the bar
 opens the **Status** tab in the side region, with the full numbers for the Copilot quota, the last step, and
 the session. The tab keeps the width of the side region.
 

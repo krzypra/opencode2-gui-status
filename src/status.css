@@ -88,6 +88,7 @@
 }
 
 .oc-status-details {
+  max-width: 560px;
   height: 100%;
   overflow: auto;
   padding: 12px 16px;
@@ -111,7 +112,7 @@
 
 .oc-status-rows {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 11em auto;
   gap: 3px 12px;
   margin: 0;
 }
@@ -122,7 +123,47 @@
 
 .oc-status-rows dd {
   margin: 0;
+}
+
+.oc-status-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.oc-status-table th {
+  padding: 0 8px 4px 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--v2-text-text-faint);
+}
+
+.oc-status-table td {
+  padding: 5px 8px 5px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--v2-border-border-muted);
+  white-space: nowrap;
+}
+
+.oc-status-table th:not(:first-child),
+.oc-status-table td:not(:first-child) {
   text-align: right;
+}
+
+.oc-status-agent {
+  color: var(--v2-text-text-base);
+}
+
+.oc-status-sub {
+  font-size: 11px;
+}
+
+.oc-status-id {
+  color: var(--v2-text-text-faint);
+  font-family: var(--font-mono, monospace);
+}
+
+.oc-status-dir {
+  color: var(--v2-text-text-muted);
 }
 
 .oc-status-button {

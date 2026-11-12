@@ -1,6 +1,6 @@
 {
   "name": "opencode-status",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A status bar for OpenCode Desktop: Copilot premium credits and the routed session's cache and token use.",
   "private": true,
   "type": "module",

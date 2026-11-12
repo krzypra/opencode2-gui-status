@@ -10,17 +10,17 @@ Profile: `tool`.
 
 ## 2. Where things stand (2026-11-12)
 
-- Version 0.3.0. The plugin builds, the tests pass, and the Windows server of OpenCode Desktop 2.2.7 loads it
+- Version 0.4.0. The plugin builds, the tests pass, and the Windows server of OpenCode Desktop 2.2.7 loads it
   (`state: active`).
 - Not done: the user did not yet confirm the look of the bar and the panel. Not tested: the Copilot quota
   read through `gh auth token` in WSL, from the Windows main process.
-- Not done: sub-agent rows, more lines in the bar, per-provider cache time to live.
+- Not done: more lines in the bar, per-provider cache time to live.
 
 ## 3. Next actions
 
 1. Get the user's feedback on the bar and the panel, and change `src/window.tsx` and `src/status.css`.
 2. If the Copilot segment shows "unavailable", read its tooltip, and fix the token path in `src/main.ts`.
-3. Add sub-agent totals to the panel (see `~/projects/opencode-cache-hit` for the old TUI logic).
+3. Check the Sub-agents table against the server: `opencode api get /api/session/<id>`.
 
 ## 4. Open decisions
 
@@ -37,7 +37,7 @@ Profile: `tool`.
 
 | Document | Trust |
 |---|---|
-| `README.md` | Current for 0.3.0 |
+| `README.md` | Current for 0.4.0 |
 | `AGENTS.md` | Current |
 | `CHANGELOG.md` | Current |
 | `scripts/README.md` | Current |

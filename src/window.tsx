@@ -1,12 +1,16 @@
 import { createEffect, createMemo, createSignal, For, Show, type JSX } from "solid-js"
 import { Panel, Slot, Style, type MountedSession, type PanelTab, type Plugin } from "@opencode/plugin/gui"
 import { lastAssistantWithUsage } from "@opencode/client/solid"
+import type { SessionInfo } from "@opencode/client/promise"
 import { Copilot } from "./contract"
 import {
   cacheClock,
   clock,
   compact,
   contextTokens,
+  duration,
+  tildify,
+  totalTokens,
   hitPercent,
   hitTone,
   thousands,
@@ -161,7 +165,7 @@ export const setup: Plugin.Setup = (ctx) => {
         </Show>
         <CopilotSegment wide />
         <Show when={session()} keyed>
-          {(current) => <Branch session={current} />}
+          {(current) => <Place session={current} />}
         </Show>
       </div>
     )
@@ -247,8 +251,8 @@ export const setup: Plugin.Setup = (ctx) => {
     )
   }
 
-  /** The branch of the session's directory, at the right end of the bar. */
-  function Branch(props: { session: MountedSession }) {
+  /** The session's working directory and its branch, at the right end of the bar. */
+  function Place(props: { session: MountedSession }) {
     const vcs = () => props.session.server.data.location.vcs
     const info = () => vcs().info(props.session.location)
 
@@ -257,62 +261,73 @@ export const setup: Plugin.Setup = (ctx) => {
     })
 
     return (
-      <Show when={info()?.branch.current}>
-        {(branch) => (
-          <>
-            <span class="oc-status-spacer" />
-            <span class="oc-status-seg" title={`Branch in ${props.session.directory}`}>
-              <span class="oc-status-label">⎇</span>
-              <span class="oc-status-branch">{branch()}</span>
-            </span>
-          </>
-        )}
-      </Show>
+      <>
+        <span class="oc-status-spacer" />
+        <span class="oc-status-seg oc-status-dir" title={props.session.directory}>
+          {tildify(props.session.directory)}
+        </span>
+        <Show when={info()?.branch.current}>
+          {(branch) => (
+            <>
+              <Sep />
+              <span class="oc-status-seg" title="Branch">
+                <span class="oc-status-label">⎇</span>
+                <span class="oc-status-branch">{branch()}</span>
+              </span>
+            </>
+          )}
+        </Show>
+      </>
     )
+  }
+
+  /** The sub-agent sessions under a session, every level, oldest first. */
+  const subagents = (session: MountedSession) => {
+    const data = session.server.data
+    return createMemo(() => {
+      const ids = new Set([session.id])
+      const found: SessionInfo[] = []
+      const all = data.session.list().slice().sort((a, b) => a.time.created - b.time.created)
+      let grew = true
+      while (grew) {
+        grew = false
+        for (const info of all) {
+          if (info.parentID && ids.has(info.parentID) && !ids.has(info.id)) {
+            ids.add(info.id)
+            found.push(info)
+            grew = true
+          }
+        }
+      }
+      return found.sort((a, b) => a.time.created - b.time.created)
+    })
   }
 
   function Details(props: { session: MountedSession }) {
     const s = stats(props.session)
     const quota = () => copilot.state()
+    const children = subagents(props.session)
+    const data = () => props.session.server.data
+    const modelName = (ref: { id: string; providerID: string } | undefined) => {
+      if (!ref) return "–"
+      return (
+        data()
+          .location.model.list(props.session.location)
+          ?.find((item) => item.providerID === ref.providerID && (item.id === ref.id || item.modelID === ref.id))?.name ??
+        ref.id
+      )
+    }
+    const own = () => data().session.get(props.session.id)
 
     return (
       <div class="oc-status-details">
-        <section>
-          <h3>Copilot</h3>
-          <Show when={quota()?.kind === "ok" ? quota() : undefined} fallback={<p data-tone="muted">{quota()?.message || quota()?.kind || "…"}</p>}>
-            {(q) => (
-              <>
-                <Meter percent={q().percent} tone={usageTone(q().percent)} wide />
-                <Rows
-                  rows={[
-                    ["Used", `${thousands(q().used)} (${q().percent.toFixed(1)}%)`, usageTone(q().percent)],
-                    ["Left", thousands(q().remaining)],
-                    ["Quota", thousands(q().total)],
-                    ["Resets", q().reset || "–"],
-                    ["Read", new Date(q().updated).toLocaleTimeString()],
-                  ]}
-                />
-              </>
-            )}
-          </Show>
-          <button class="oc-status-button" onClick={() => void copilot.refresh().catch(console.error)}>
-            Refresh
-          </button>
-        </section>
-
         <section>
           <h3>Last step</h3>
           <Show when={s.step()?.tokens} fallback={<p data-tone="muted">No step yet</p>}>
             {(tokens) => (
               <Rows
                 rows={[
-                  ["Model", s.model()?.name ?? s.step()?.model.id ?? "–"],
-                  ["Cache hit", s.hit() === null ? "–" : `${s.hit()!.toFixed(1)}%`, hitTone(s.hit())],
-                  ["Cache read", thousands(tokens().cache.read), "success"],
-                  ["Cache write", thousands(tokens().cache.write), "warning"],
-                  ["Uncached input", thousands(tokens().input)],
-                  ["Output", thousands(tokens().output)],
-                  ["Reasoning", thousands(tokens().reasoning)],
+                  ["Model", `${s.selected()?.name ?? "–"}${s.selected()?.variant ? ` · ${s.selected()!.variant}` : ""}`],
                   [
                     "Context",
                     s.context()?.limit
@@ -320,9 +335,15 @@ export const setup: Plugin.Setup = (ctx) => {
                       : thousands(s.context()?.used ?? 0),
                     s.context()?.percent === undefined ? undefined : usageTone(s.context()!.percent!),
                   ],
+                  ["Cache hit", s.hit() === null ? "–" : `${s.hit()!.toFixed(1)}%`, hitTone(s.hit())],
+                  ["Cache read", thousands(tokens().cache.read), "success"],
+                  ["Cache write", thousands(tokens().cache.write), "warning"],
+                  ["Uncached input", thousands(tokens().input)],
+                  ["Output", thousands(tokens().output)],
+                  ["Reasoning", thousands(tokens().reasoning)],
                   [
-                    "Cache",
-                    s.cache() ? (s.cache()!.state === "warm" ? `warm, ${clock(s.cache()!.leftMs)} left` : "cold") : "–",
+                    "Prompt cache",
+                    s.cache() ? (s.cache()!.state === "warm" ? `hot, ${clock(s.cache()!.leftMs)} left` : "cold") : "–",
                     s.cache()?.tone,
                   ],
                 ]}
@@ -333,21 +354,101 @@ export const setup: Plugin.Setup = (ctx) => {
 
         <section>
           <h3>Session</h3>
-          <Show when={s.total()} fallback={<p data-tone="muted">–</p>}>
-            {(total) => (
+          <Show when={own()} fallback={<p data-tone="muted">–</p>}>
+            {(info) => (
               <Rows
                 rows={[
+                  ["Duration", duration((info().time.idle ?? info().time.updated) - info().time.created)],
                   ["Cache hit", s.sessionHit() === null ? "–" : `${s.sessionHit()!.toFixed(1)}%`, hitTone(s.sessionHit())],
-                  ["Cache read", thousands(total().cache.read), "success"],
-                  ["Cache write", thousands(total().cache.write), "warning"],
-                  ["Uncached input", thousands(total().input)],
-                  ["Output", thousands(total().output)],
-                  ["Reasoning", thousands(total().reasoning)],
-                  ["Cost", usd(s.cost())],
+                  ["Tokens", thousands(totalTokens(info().tokens))],
+                  ["Cache read", thousands(info().tokens.cache.read), "success"],
+                  ["Cache write", thousands(info().tokens.cache.write), "warning"],
+                  ["Uncached input", thousands(info().tokens.input)],
+                  ["Output", thousands(info().tokens.output + info().tokens.reasoning)],
+                  ["Cost, this session", usd(info().cost)],
+                  ["Cost, with sub-agents", usd(s.cost())],
                 ]}
               />
             )}
           </Show>
+        </section>
+
+        <section>
+          <h3>Sub-agents ({children().length})</h3>
+          <Show when={children().length} fallback={<p data-tone="muted">None in this session</p>}>
+            <table class="oc-status-table">
+              <thead>
+                <tr>
+                  <th>Agent · model</th>
+                  <th>Tokens</th>
+                  <th>Hit</th>
+                  <th>Time</th>
+                  <th>Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <For each={children()}>
+                  {(child) => {
+                    const info = () => data().session.get(child.id) ?? child
+                    const hit = () => hitPercent(info().tokens)
+                    const status = () => data().session.status(child.id)
+                    return (
+                      <tr title={`${info().title ?? ""}\n${info().id}`}>
+                        <td>
+                          <div class="oc-status-agent">
+                            {info().agent ?? "agent"}
+                            <Show when={info().parentID !== props.session.id}>
+                              <span data-tone="muted"> (nested)</span>
+                            </Show>
+                          </div>
+                          <div class="oc-status-sub" data-tone="muted">
+                            {modelName(info().model)}
+                            {info().model?.variant ? ` · ${info().model!.variant}` : ""}
+                          </div>
+                          <div class="oc-status-sub oc-status-id">{info().id}</div>
+                        </td>
+                        <td>{compact(totalTokens(info().tokens))}</td>
+                        <td data-tone={hitTone(hit())}>{hit() === null ? "–" : `${hit()!.toFixed(0)}%`}</td>
+                        <td>
+                          {duration((info().time.idle ?? info().time.updated) - info().time.created)}
+                          <Show when={status() === "running"}>
+                            <span data-tone="warning"> ●</span>
+                          </Show>
+                        </td>
+                        <td>{usd(info().cost)}</td>
+                      </tr>
+                    )
+                  }}
+                </For>
+              </tbody>
+            </table>
+          </Show>
+        </section>
+
+        <section>
+          <h3>Copilot</h3>
+          <Show
+            when={quota()?.kind === "ok" ? quota() : undefined}
+            fallback={<p data-tone="muted">{quota()?.message || quota()?.kind || "…"}</p>}
+          >
+            {(q) => (
+              <>
+                <Meter percent={q().percent} tone={usageTone(q().percent)} wide />
+                <Rows
+                  rows={[
+                    ["Used", `${thousands(q().used)} (${q().percent.toFixed(1)}%)`, usageTone(q().percent)],
+                    ["Left", thousands(q().remaining)],
+                    ["Quota", thousands(q().total)],
+                    ["Resets", q().reset || "–"],
+                    ["Read at", new Date(q().updated).toLocaleTimeString()],
+                  ]}
+                />
+              </>
+            )}
+          </Show>
+          <button class="oc-status-button" onClick={() => void copilot.refresh().catch(console.error)}>
+            Refresh
+          </button>
         </section>
       </div>
     )

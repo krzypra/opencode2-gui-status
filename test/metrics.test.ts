@@ -49,3 +49,14 @@ test("formats", () => {
   expect(clock(192_000)).toBe("3:12")
   expect(clock(1)).toBe("0:01")
 })
+
+test("paths and durations", async () => {
+  const { tildify, duration } = await import("../src/metrics")
+  expect(tildify("/home/kpra/projects/x")).toBe("~/projects/x")
+  expect(tildify("/home/kpra")).toBe("~")
+  expect(tildify("/srv/x")).toBe("/srv/x")
+  expect(tildify("C:\\Users\\kpra\\x")).toBe("~\\x")
+  expect(duration(5_000)).toBe("5s")
+  expect(duration(75_000)).toBe("1m 15s")
+  expect(duration(3_700_000)).toBe("1h 1m")
+})
