@@ -56,6 +56,15 @@ export const setup: Plugin.Setup = (ctx) => {
         .list(session.location)
         ?.find((item) => item.providerID === ref.providerID && (item.id === ref.id || item.modelID === ref.id))
     })
+    const selected = createMemo(() => {
+      const ref = ctx.screen.current()?.composer.model() ?? step()?.model
+      if (!ref) return undefined
+      const id = "modelID" in ref ? ref.modelID : ref.id
+      const item = data.location.model
+        .list(session.location)
+        ?.find((entry) => entry.providerID === ref.providerID && (entry.id === id || entry.modelID === id))
+      return { name: item?.name ?? id, variant: ref.variant }
+    })
     const lastCache = createMemo(() => {
       const list = assistants()
       for (let i = list.length - 1; i >= 0; i--) {
@@ -69,6 +78,7 @@ export const setup: Plugin.Setup = (ctx) => {
     return {
       step,
       model,
+      selected,
       total: () => info()?.tokens as Tokens | undefined,
       cost: () => data.session.cost(session.id),
       hit: () => hitPercent(step()?.tokens),
@@ -96,7 +106,6 @@ export const setup: Plugin.Setup = (ctx) => {
   ctx.add(Panel, {
     id: "details",
     region: "side",
-    width: 340,
     list: (input) => (input.open.includes("details") ? [tab] : []),
     render: (props) => <Details session={props.session} />,
   })
@@ -147,10 +156,10 @@ export const setup: Plugin.Setup = (ctx) => {
 
     return (
       <div class="oc-status-bar" role="button" tabindex="0" title="Click for details" onClick={toggle}>
-        <CopilotSegment wide />
         <Show when={session()} keyed>
           {(current) => <SessionSegments session={current} />}
         </Show>
+        <CopilotSegment wide />
       </div>
     )
   }
@@ -166,13 +175,16 @@ export const setup: Plugin.Setup = (ctx) => {
 
     return (
       <>
-        <Sep />
-        <span class="oc-status-seg" title="Cache hit rate of the last step (cache reads over all input)">
-          <span class="oc-status-label">hit</span>
-          <span data-tone={hitTone(s.hit())}>
-            {s.hit() === null ? "–" : `${s.hit()!.toFixed(0)}%`} {trend()}
-          </span>
-        </span>
+        <Show when={s.selected()}>
+          {(selected) => (
+            <span class="oc-status-seg" title="Model and effort of the next prompt">
+              <span class="oc-status-model">{selected().name}</span>
+              <Show when={selected().variant}>
+                <span data-tone="muted">{selected().variant}</span>
+              </Show>
+            </span>
+          )}
+        </Show>
         <Show when={s.context()}>
           {(context) => (
             <>
@@ -190,6 +202,17 @@ export const setup: Plugin.Setup = (ctx) => {
             </>
           )}
         </Show>
+        <Sep />
+        <span class="oc-status-seg" title="Session cost, with sub-agents">
+          <span data-tone="muted">{usd(s.cost())}</span>
+        </span>
+        <Sep />
+        <span class="oc-status-seg" title="Cache hit rate of the last step (cache reads over all input)">
+          <span class="oc-status-label">hit</span>
+          <span data-tone={hitTone(s.hit())}>
+            {s.hit() === null ? "–" : `${s.hit()!.toFixed(0)}%`} {trend()}
+          </span>
+        </span>
         <Show when={s.step()?.tokens}>
           {(tokens) => (
             <>
@@ -209,21 +232,14 @@ export const setup: Plugin.Setup = (ctx) => {
               <Sep />
               <span class="oc-status-seg" title="Prompt cache: time left before it expires (assumed TTL)">
                 <span class="oc-status-label">cache</span>
-                <span data-tone={cache().tone}>{cache().state === "warm" ? clock(cache().leftMs) : "cold"}</span>
+                <span data-tone={cache().tone}>
+                  {cache().state === "warm" ? `hot ${clock(cache().leftMs)}` : "cold"}
+                </span>
               </span>
             </>
           )}
         </Show>
-        <Show when={s.cost() > 0}>
-          <Sep />
-          <span class="oc-status-seg" title="Session cost, with sub-agents">
-            <span data-tone="muted">{usd(s.cost())}</span>
-          </span>
-        </Show>
-        <span class="oc-status-spacer" />
-        <Show when={s.model()}>
-          {(model) => <span class="oc-status-seg oc-status-model">{model().name}</span>}
-        </Show>
+        <Sep />
       </>
     )
   }

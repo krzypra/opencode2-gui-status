@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-12
+
+### Changed
+
+- Bar order: model and effort, context, cost, cache hit rate, tokens, prompt cache, Copilot quota. All
+  segments are left-aligned.
+- The cost always shows, also when it is 0.
+- The Status tab keeps the width of the side region. It no longer sets its own width.
+
 ## [0.1.0] - 2026-11-12
 
 ### Added

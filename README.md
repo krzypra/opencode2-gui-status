@@ -3,20 +3,22 @@
 A status bar for OpenCode Desktop. It shows, at the bottom of the window:
 
 ```
-Copilot ▮▮▯▯ 36% 4,662/13,000 │ hit 87% ↑ │ ctx ▮▯▯ 42k/200k │ R 38k W 2k in 1.2k out 1.1k │ cache 3:12 │ $0.31      Claude Opus
+Claude Opus 5.5 high │ ctx ▮▯▯ 42k/200k │ $0.310 │ hit 87% ↑ │ R 38k W 2k in 1.2k out 1.1k │ cache hot 3:12 │ Copilot ▮▮▯▯ 36% 4,662/13,000
 ```
 
-- **Copilot**: GitHub Copilot premium requests used this month. Green under 50 %, yellow under 80 %, then red.
+- **Model and effort** of the next prompt, as the model picker shows them.
+- **ctx**: the context window that the last step used, against the model limit.
+- **$**: the session cost, with sub-agents.
 - **hit**: cache hit rate of the last step (cache reads over all input), with the trend against the step before.
   Green from 85 %, yellow from 70 %, then red.
-- **ctx**: the context window that the last step used, against the model limit.
 - **R / W / in / out**: the last step's cache reads, cache writes, uncached input, and output.
-- **cache**: the time that the prompt cache still lives, counted from the last step that read or wrote it.
-  The time to live is assumed (5 minutes, option `cacheTtlMinutes`).
-- **$**: the session cost, with sub-agents. Hidden when it is 0.
+- **cache**: `hot` and the time that the prompt cache still lives, counted from the last step that read or
+  wrote it, or `cold`. The time to live is assumed (5 minutes, option `cacheTtlMinutes`).
+- **Copilot**: GitHub Copilot premium requests used this month. Green under 50 %, yellow under 80 %, then red.
 
-The bar shows the session that is open. A click on the bar opens the **Status** tab in the side region, with
-the full numbers for the Copilot quota, the last step, and the session.
+The segments are left-aligned, in this order. The bar shows the session that is open. A click on the bar
+opens the **Status** tab in the side region, with the full numbers for the Copilot quota, the last step, and
+the session. The tab keeps the width of the side region.
 
 ## Install
 

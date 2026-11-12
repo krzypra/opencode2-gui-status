@@ -33,14 +33,10 @@
   color: var(--v2-border-border-base);
 }
 
-.oc-status-spacer {
-  flex: 1;
-}
 
 .oc-status-model {
-  color: var(--v2-text-text-faint);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--v2-text-text-base);
+  font-weight: 500;
 }
 
 :is(.oc-status-bar, .oc-status-details) [data-tone="success"] {
