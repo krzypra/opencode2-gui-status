@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test"
+import { cacheClock, clock, compact, contextTokens, hitPercent, hitTone, usageTone } from "../src/metrics"
+
+const tokens = (input: number, read: number, write = 0, output = 0, reasoning = 0) => ({
+  input,
+  output,
+  reasoning,
+  cache: { read, write },
+})
+
+describe("hit rate", () => {
+  test("is cache reads over all input", () => {
+    expect(hitPercent(tokens(100, 900))).toBe(90)
+    expect(hitPercent(tokens(0, 0))).toBeNull()
+    expect(hitPercent(undefined)).toBeNull()
+  })
+
+  test("tones", () => {
+    expect(hitTone(90)).toBe("success")
+    expect(hitTone(75)).toBe("warning")
+    expect(hitTone(10)).toBe("danger")
+    expect(hitTone(null)).toBe("muted")
+    expect(usageTone(20)).toBe("success")
+    expect(usageTone(60)).toBe("warning")
+    expect(usageTone(90)).toBe("danger")
+  })
+})
+
+test("context counts the whole prompt and the answer", () => {
+  expect(contextTokens(tokens(10, 20, 30, 40, 50))).toBe(150)
+})
+
+describe("cache clock", () => {
+  const ttl = 300_000
+
+  test("warm, then late, then cold", () => {
+    expect(cacheClock(0, 60_000, ttl)).toEqual({ state: "warm", leftMs: 240_000, tone: "success" })
+    expect(cacheClock(0, 200_000, ttl)?.tone).toBe("warning")
+    expect(cacheClock(0, 400_000, ttl)).toEqual({ state: "cold", leftMs: 0, tone: "danger" })
+    expect(cacheClock(undefined, 0, ttl)).toBeUndefined()
+  })
+})
+
+test("formats", () => {
+  expect(compact(950)).toBe("950")
+  expect(compact(1234)).toBe("1.2k")
+  expect(compact(42_000)).toBe("42k")
+  expect(compact(1_500_000)).toBe("1.5M")
+  expect(clock(192_000)).toBe("3:12")
+  expect(clock(1)).toBe("0:01")
+})

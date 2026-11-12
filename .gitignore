@@ -1,0 +1,4 @@
+# Dependencies: `bun install` restores them from bun.lock.
+node_modules/
+# Build output: `bun run build` writes it again.
+dist/
