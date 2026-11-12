@@ -4,6 +4,17 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-12
+
+### Added
+
+- The branch of the session's directory, right-aligned at the end of the bar.
+
+### Fixed
+
+- `scripts/install-desktop.sh` wakes the Windows server before it copies the bundle. An idle server stops
+  watching plugin files, and then the app did not reload the plugin.
+
 ## [0.2.0] - 2026-11-12
 
 ### Changed

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, Show, type JSX } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Show, type JSX } from "solid-js"
 import { Panel, Slot, Style, type MountedSession, type PanelTab, type Plugin } from "@opencode/plugin/gui"
 import { lastAssistantWithUsage } from "@opencode/client/solid"
 import { Copilot } from "./contract"
@@ -160,6 +160,9 @@ export const setup: Plugin.Setup = (ctx) => {
           {(current) => <SessionSegments session={current} />}
         </Show>
         <CopilotSegment wide />
+        <Show when={session()} keyed>
+          {(current) => <Branch session={current} />}
+        </Show>
       </div>
     )
   }
@@ -241,6 +244,30 @@ export const setup: Plugin.Setup = (ctx) => {
         </Show>
         <Sep />
       </>
+    )
+  }
+
+  /** The branch of the session's directory, at the right end of the bar. */
+  function Branch(props: { session: MountedSession }) {
+    const vcs = () => props.session.server.data.location.vcs
+    const info = () => vcs().info(props.session.location)
+
+    createEffect(() => {
+      if (props.session.location && info() === undefined) void vcs().sync(props.session.location).catch(() => {})
+    })
+
+    return (
+      <Show when={info()?.branch.current}>
+        {(branch) => (
+          <>
+            <span class="oc-status-spacer" />
+            <span class="oc-status-seg" title={`Branch in ${props.session.directory}`}>
+              <span class="oc-status-label">⎇</span>
+              <span class="oc-status-branch">{branch()}</span>
+            </span>
+          </>
+        )}
+      </Show>
     )
   }
 

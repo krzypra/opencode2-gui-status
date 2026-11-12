@@ -34,6 +34,14 @@
 }
 
 
+.oc-status-spacer {
+  flex: 1;
+}
+
+.oc-status-branch {
+  color: var(--v2-text-text-base);
+}
+
 .oc-status-model {
   color: var(--v2-text-text-base);
   font-weight: 500;

@@ -10,7 +10,7 @@ Profile: `tool`.
 
 ## 2. Where things stand (2026-11-12)
 
-- Version 0.2.0. The plugin builds, the tests pass, and the Windows server of OpenCode Desktop 2.2.7 loads it
+- Version 0.3.0. The plugin builds, the tests pass, and the Windows server of OpenCode Desktop 2.2.7 loads it
   (`state: active`).
 - Not done: the user did not yet confirm the look of the bar and the panel. Not tested: the Copilot quota
   read through `gh auth token` in WSL, from the Windows main process.
@@ -37,7 +37,7 @@ Profile: `tool`.
 
 | Document | Trust |
 |---|---|
-| `README.md` | Current for 0.2.0 |
+| `README.md` | Current for 0.3.0 |
 | `AGENTS.md` | Current |
 | `CHANGELOG.md` | Current |
 | `scripts/README.md` | Current |
