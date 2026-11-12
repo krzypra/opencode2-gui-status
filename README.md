@@ -6,10 +6,12 @@ A status bar for OpenCode Desktop. It shows, at the bottom of the window:
 Claude Opus 5.5 high │ ctx ▮▯▯ 42k/200k │ $0.310 │ hit 87% ↑ │ R 38k W 2k in 1.2k out 1.1k │ cache hot 3:12 │ Copilot ▮▮▯▯ 36% 4,662/13,000
 ```
 
-- **Model and effort** of the next prompt, as the model picker shows them.
+- **Model and effort** of the next prompt, as the model picker shows them. `provider default` means that
+  OpenCode sends no effort setting, so the provider's own default applies. No client knows that value.
 - **ctx**: the context window that the last step used, against the model limit.
 - **$**: the session cost, with sub-agents.
-- **hit**: cache hit rate of the last step (cache reads over all input), with the trend against the step before.
+- **hit**: cache hit rate of the last step, the part of the whole prompt read from the cache (reads over reads,
+  writes and uncached input), with the trend against the step before.
   Green from 85 %, yellow from 70 %, then red.
 - **R / W / in / out**: the last step's cache reads, cache writes, uncached input, and output.
 - **cache**: `hot` and the time that the prompt cache still lives, counted from the last step that read or

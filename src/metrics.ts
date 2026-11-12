@@ -9,11 +9,23 @@ export type Tokens = {
 
 export type Tone = "success" | "warning" | "danger" | "muted"
 
-/** Cache hit rate in percent: cache reads over every input token the model read. Null without input. */
+/**
+ * Cache hit rate in percent: the part of the whole prompt that came from the cache. The prompt is cache reads,
+ * cache writes, and uncached input. Null without a prompt.
+ */
 export function hitPercent(tokens: Tokens | undefined): number | null {
   if (!tokens) return null
-  const denom = tokens.cache.read + tokens.input
+  const denom = tokens.cache.read + tokens.cache.write + tokens.input
   return denom > 0 ? (tokens.cache.read / denom) * 100 : null
+}
+
+/**
+ * The effort label of a model variant. `default` means OpenCode sends no effort setting, so the provider's own
+ * default applies, and no client knows its value.
+ */
+export function effort(variant: string | undefined): string | undefined {
+  if (!variant) return undefined
+  return variant === "default" ? "provider default" : variant
 }
 
 /** The tokens that fill the context window after a step: its whole prompt plus what it wrote. */

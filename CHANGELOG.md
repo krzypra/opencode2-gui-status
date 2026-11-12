@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-11-12
+
+### Changed
+
+- Cache hit rate counts cache writes in the prompt: reads over reads, writes and uncached input. Before, a
+  step that wrote most of its prompt to the cache showed 100 %.
+- The `default` variant shows as `provider default`: OpenCode sends no effort setting for it, and the
+  message does not record the value that the provider used.
+
 ## [0.4.0] - 2026-11-12
 
 ### Added

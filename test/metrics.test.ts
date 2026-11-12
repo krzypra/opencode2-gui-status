@@ -9,8 +9,10 @@ const tokens = (input: number, read: number, write = 0, output = 0, reasoning = 
 })
 
 describe("hit rate", () => {
-  test("is cache reads over all input", () => {
+  test("is cache reads over the whole prompt, cache writes included", () => {
     expect(hitPercent(tokens(100, 900))).toBe(90)
+    expect(hitPercent(tokens(4, 3948, 7863))).toBeCloseTo(33.4, 1)
+    expect(hitPercent(tokens(0, 0, 500))).toBe(0)
     expect(hitPercent(tokens(0, 0))).toBeNull()
     expect(hitPercent(undefined)).toBeNull()
   })
@@ -59,4 +61,11 @@ test("paths and durations", async () => {
   expect(duration(5_000)).toBe("5s")
   expect(duration(75_000)).toBe("1m 15s")
   expect(duration(3_700_000)).toBe("1h 1m")
+})
+
+test("effort labels", async () => {
+  const { effort } = await import("../src/metrics")
+  expect(effort("default")).toBe("provider default")
+  expect(effort("high")).toBe("high")
+  expect(effort(undefined)).toBeUndefined()
 })

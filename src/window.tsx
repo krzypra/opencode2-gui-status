@@ -9,6 +9,7 @@ import {
   compact,
   contextTokens,
   duration,
+  effort,
   tildify,
   totalTokens,
   hitPercent,
@@ -67,7 +68,7 @@ export const setup: Plugin.Setup = (ctx) => {
       const item = data.location.model
         .list(session.location)
         ?.find((entry) => entry.providerID === ref.providerID && (entry.id === id || entry.modelID === id))
-      return { name: item?.name ?? id, variant: ref.variant }
+      return { name: item?.name ?? id, variant: effort(ref.variant) }
     })
     const lastCache = createMemo(() => {
       const list = assistants()
@@ -214,7 +215,7 @@ export const setup: Plugin.Setup = (ctx) => {
           <span data-tone="muted">{usd(s.cost())}</span>
         </span>
         <Sep />
-        <span class="oc-status-seg" title="Cache hit rate of the last step (cache reads over all input)">
+        <span class="oc-status-seg" title="Cache hit rate of the last step: the part of the prompt read from the cache (reads over reads, writes and uncached input)">
           <span class="oc-status-label">hit</span>
           <span data-tone={hitTone(s.hit())}>
             {s.hit() === null ? "–" : `${s.hit()!.toFixed(0)}%`} {trend()}
@@ -379,7 +380,7 @@ export const setup: Plugin.Setup = (ctx) => {
             <table class="oc-status-table">
               <thead>
                 <tr>
-                  <th>Agent · model</th>
+                  <th title="'provider default': OpenCode sent no effort setting, so the provider's own default applied">Agent · model · effort</th>
                   <th>Tokens</th>
                   <th>Hit</th>
                   <th>Time</th>
@@ -403,7 +404,7 @@ export const setup: Plugin.Setup = (ctx) => {
                           </div>
                           <div class="oc-status-sub" data-tone="muted">
                             {modelName(info().model)}
-                            {info().model?.variant ? ` · ${info().model!.variant}` : ""}
+                            {info().model?.variant ? ` · ${effort(info().model!.variant)}` : ""}
                           </div>
                           <div class="oc-status-sub oc-status-id">{info().id}</div>
                         </td>
