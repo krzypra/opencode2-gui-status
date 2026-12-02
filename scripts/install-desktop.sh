@@ -29,7 +29,19 @@ cli=$(ls -d "$home"/AppData/Roaming/ai.opencode.desktop/cli/*/opencode-cli.exe 2
 [ -n "$cli" ] || fail "OpenCode Desktop is not installed on Windows (no $home/AppData/Roaming/ai.opencode.desktop/cli/*/opencode-cli.exe)"
 
 check() {
-  state=$(cd /mnt/c && timeout 60 "$cli" api get /api/plugin 2>/dev/null | python3 -c '
+  # An idle server can answer before it loads the user plugins, so ask up to 6 times.
+  for attempt in 1 2 3 4 5 6; do
+    state=$(plugin_state)
+    [ "$state" = "active" ] && break
+    sleep 5
+  done
+  echo "opencode-status: $state"
+  [ "$state" = "active" ] || fail "the app does not report the plugin active (is OpenCode Desktop running?)"
+  echo "OK: the plugin is active. The status bar shows at the bottom of the OpenCode Desktop window."
+}
+
+plugin_state() {
+  (cd /mnt/c && timeout 60 "$cli" api get /api/plugin 2>/dev/null) | python3 -c '
 import json, sys
 try:
     data = json.load(sys.stdin)["data"]
@@ -38,10 +50,7 @@ except Exception:
 for p in data:
     if p.get("id") == "opencode-status":
         print(p["state"]["status"]); sys.exit()
-print("not-listed")')
-  echo "opencode-status: $state"
-  [ "$state" = "active" ] || fail "the app does not report the plugin active (is OpenCode Desktop running?)"
-  echo "OK: the plugin is active. The status bar shows at the bottom of the OpenCode Desktop window."
+print("not-listed")'
 }
 
 if [ "$1" = "--check" ]; then check; exit 0; fi
