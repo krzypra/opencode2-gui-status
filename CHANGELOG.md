@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- One install command for colleagues and a prompt for an agent install, in the README.
+- `scripts/install-desktop.sh` checks the requirements and ends with a check that OpenCode Desktop reports the
+  plugin `active`. `--check` runs only that check.
+- `use-cases.md`.
+
 ### Changed
 
 - The repository is public on GitHub as `krzypra/opencode2-gui-status`. The plugin ID stays `opencode-status`.

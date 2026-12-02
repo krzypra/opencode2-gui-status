@@ -26,15 +26,52 @@ opens the **Status** tab in the side region, with the full numbers for the last 
 
 ## Install
 
-OpenCode Desktop on Windows, with this clone in WSL:
+### Requirements
 
-```
-sh scripts/install-desktop.sh
+- Windows with **OpenCode Desktop 2.3 or later**, open when you install.
+- **WSL** (Ubuntu or another distribution) with `git`, `python3`, and [`bun`](https://bun.sh)
+  (`curl -fsSL https://bun.sh/install | bash`).
+- Optional: [`gh`](https://cli.github.com) in WSL, signed in to a GitHub account with Copilot. Without it, the
+  Copilot segment shows "unavailable" and the other segments work.
+
+### Command
+
+Run this in a WSL terminal:
+
+```sh
+git clone https://github.com/krzypra/opencode2-gui-status ~/.local/share/opencode2-gui-status && sh ~/.local/share/opencode2-gui-status/scripts/install-desktop.sh
 ```
 
-The script builds the plugin, copies it to `%USERPROFILE%\.local\share\opencode-status`, and adds that folder
-to `%USERPROFILE%\.config\opencode\opencode.json`. OpenCode Desktop loads GUI plugins only from that Windows
-config. Run the script again after a change: the app reloads the plugin.
+The last line of the output must be `OK: the plugin is active.` The status bar then shows at the bottom of the
+OpenCode Desktop window. If it does not show, restart OpenCode Desktop.
+
+To update:
+
+```sh
+git -C ~/.local/share/opencode2-gui-status pull && sh ~/.local/share/opencode2-gui-status/scripts/install-desktop.sh
+```
+
+To check an install: `sh ~/.local/share/opencode2-gui-status/scripts/install-desktop.sh --check`.
+
+### Install with an agent
+
+Paste this prompt into OpenCode (a session that runs in WSL):
+
+> Install the OpenCode Desktop status bar plugin from https://github.com/krzypra/opencode2-gui-status.
+> Read its README, check the requirements, and run the install command from the README in WSL.
+> The install is done only when the script prints "OK: the plugin is active". Report the last lines of
+> its output.
+
+### What the script does
+
+1. It checks the requirements and stops with a `FAIL:` line if one is missing.
+2. It builds the plugin with `bun`.
+3. It copies the bundle to `%USERPROFILE%\.local\share\opencode-status`.
+4. It adds that folder to `plugins` in `%USERPROFILE%\.config\opencode\opencode.json`. OpenCode Desktop loads
+   GUI plugins only from this Windows config. The script keeps all other entries.
+5. It asks OpenCode Desktop for its plugin list, and passes only if `opencode-status` is `active`.
+
+To remove the plugin, delete its entry from `plugins` in that file.
 
 ## Options
 

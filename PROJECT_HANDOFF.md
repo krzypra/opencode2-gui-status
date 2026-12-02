@@ -41,6 +41,7 @@ rate, context use, tokens, prompt cache time to live, cost) and a **Status** tab
 | `AGENTS.md` | 2026-12-02 | Current |
 | `CHANGELOG.md` | 2026-12-02 | Current |
 | `scripts/README.md` | 2026-12-02 | Current |
+| `use-cases.md` | 2026-12-02 | Current |
 | GUI plugin docs, <https://opencode.ai/docs/build/plugins/gui/> | 2026-12-02 | Source of truth; the API is experimental |
 
 ## 7. What was fixed during this handoff pass

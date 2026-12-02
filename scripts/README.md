@@ -2,4 +2,4 @@
 
 | Script | Provides | Call | Requires |
 |---|---|---|---|
-| `install-desktop.sh` | Builds the plugin and installs it into OpenCode Desktop on Windows | `sh scripts/install-desktop.sh` | WSL, `bun`, `python3`, `cmd.exe` and `wslpath` |
+| `install-desktop.sh` | Builds the plugin, installs it into OpenCode Desktop on Windows, and checks that the app reports it active | `sh scripts/install-desktop.sh` (`--check` only checks) | WSL, `bun`, `python3`, WSL interop (`cmd.exe`, `wslpath`), OpenCode Desktop running |
