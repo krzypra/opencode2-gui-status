@@ -1,4 +1,7 @@
-# opencode-status
+# opencode2-gui-status
+
+An OpenCode 2 GUI plugin (OpenCode Desktop). The plugin ID is `opencode-status`.
+
 
 A status bar for OpenCode Desktop. It shows, at the bottom of the window:
 

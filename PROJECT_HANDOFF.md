@@ -1,6 +1,6 @@
 # PROJECT_HANDOFF.md
 
-Written 2026-11-12. Trust the commands in §9 over this file.
+Written 2026-12-02. Trust the commands in §9 over this file.
 
 ## 1. What this is
 
@@ -28,7 +28,7 @@ Profile: `tool`.
 
 ## 5. Repo and data relationships
 
-- Carry: this repository (local git only, no remote yet).
+- Carry: this repository, `https://github.com/krzypra/opencode2-gui-status` (public), branch `main`.
 - Address: OpenCode Desktop on Windows, config `%USERPROFILE%\.config\opencode\opencode.json`, installed copy
   `%USERPROFILE%\.local\share\opencode-status`. GitHub token from `gh auth token` in WSL.
 - Never: `node_modules/`, `dist/` (see `.gitignore`).
