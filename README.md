@@ -31,8 +31,8 @@ opens the **Status** tab in the side region, with the full numbers for the last 
 - Windows with **OpenCode Desktop 2.3 or later**, open when you install.
 - **WSL** (Ubuntu or another distribution) with `git`, `python3`, and [`bun`](https://bun.sh)
   (`curl -fsSL https://bun.sh/install | bash`).
-- Optional: [`gh`](https://cli.github.com) in WSL, signed in to a GitHub account with Copilot. Without it, the
-  Copilot segment shows "unavailable" and the other segments work.
+- [`gh`](https://cli.github.com) in WSL, signed in (`gh auth login`) to a GitHub account with Copilot. The plugin
+  installs without it, but then the Copilot segment shows "unavailable".
 
 ### Command
 
@@ -55,12 +55,33 @@ To check an install: `sh ~/.local/share/opencode2-gui-status/scripts/install-des
 
 ### Install with an agent
 
-Paste this prompt into OpenCode (a session that runs in WSL):
+Tell your agent (OpenCode in WSL, or any coding agent with a WSL shell):
 
 > Install the OpenCode Desktop status bar plugin from https://github.com/krzypra/opencode2-gui-status.
-> Read its README, check the requirements, and run the install command from the README in WSL.
-> The install is done only when the script prints "OK: the plugin is active". Report the last lines of
-> its output.
+> Follow "Instructions for agents" in its README.
+
+#### Instructions for agents
+
+The goal is a plugin that OpenCode Desktop reports as `active`, with all its segments working, including the
+Copilot quota. Work in WSL. Use the method that fits this machine; the commands below are examples.
+
+1. Check the requirements in "Requirements" above. Install each one that is missing:
+   - `git`, `python3`: from the distribution packages.
+   - `bun`: the official installer from <https://bun.sh>, or the package manager that the machine already uses.
+   - `gh` (GitHub CLI): the official method for the distribution from <https://cli.github.com>. The Copilot
+     segment needs it. Do not skip it.
+2. Check that `gh` is signed in: `gh auth status`. If it is not, ask the user to sign in with `gh auth login`.
+   The sign-in is interactive, so the user does it, not you. The account must have GitHub Copilot.
+3. If an install needs `sudo` and you cannot give the password, ask the user to run that one command, then go on.
+4. Clone the repository and run `scripts/install-desktop.sh`, as in "Command" above. If it was cloned before,
+   pull it first.
+5. If the script prints a `FAIL:` line, fix the cause that it names and run it again.
+6. Done means: the script prints `OK: the plugin is active.` and exits with code 0. Report the last lines of its
+   output to the user.
+7. Tell the user to look at the bottom of the OpenCode Desktop window. If the Copilot segment shows "unavailable",
+   check `gh auth status` and `gh auth token` in WSL.
+
+Do not change other entries in `%USERPROFILE%\.config\opencode\opencode.json`. The script adds only its own entry.
 
 ### What the script does
 
