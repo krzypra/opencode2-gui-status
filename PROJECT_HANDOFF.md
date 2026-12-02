@@ -1,12 +1,12 @@
 # PROJECT_HANDOFF.md
 
-Written 2026-12-02. Trust the commands in §9 over this file.
+**Written:** 2026-12-02. Trust the commands in §9 over this file.
 
 ## 1. What this is
 
 An OpenCode Desktop GUI plugin. It adds a status bar at the bottom of the window (Copilot quota, cache hit
 rate, context use, tokens, prompt cache time to live, cost) and a **Status** tab in the side region.
-Profile: `tool`.
+**Profile:** `tool`
 
 ## 2. Where things stand (2026-11-12)
 
@@ -35,13 +35,13 @@ Profile: `tool`.
 
 ## 6. Documentation map
 
-| Document | Trust |
-|---|---|
-| `README.md` | Current for 0.5.0 |
-| `AGENTS.md` | Current |
-| `CHANGELOG.md` | Current |
-| `scripts/README.md` | Current |
-| GUI plugin docs, <https://opencode.ai/docs/build/plugins/gui/> | Source of truth; the API is experimental |
+| Document | Freshness | Trust |
+|---|---|---|
+| `README.md` | 2026-12-02 | Current for 0.5.0 |
+| `AGENTS.md` | 2026-12-02 | Current |
+| `CHANGELOG.md` | 2026-12-02 | Current |
+| `scripts/README.md` | 2026-12-02 | Current |
+| GUI plugin docs, <https://opencode.ai/docs/build/plugins/gui/> | 2026-12-02 | Source of truth; the API is experimental |
 
 ## 7. What was fixed during this handoff pass
 
