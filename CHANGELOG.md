@@ -4,13 +4,21 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-17
+
+### Changed
+
+- Migrated the GUI plugin from the legacy Electron `.cjs` bundle to OpenCode Desktop 2.6.0+ Rune Psychoscript
+  (`gui/plugin.toml`, `gui/app.js`, `gui/init.js`, `gui/metrics.js`). No build step is required.
+- Clicking `ctx` or `hit` on the status bar opens the built-in **Context** panel (`context:main`). The **Status**
+  panel also adds **Open Context** and **Refresh Copilot** buttons.
+- Removed the legacy Electron `src/` files, `vite.config.ts`, and `tsconfig.json`.
 
 ### Added
 
 - One install command for colleagues and a prompt for an agent install, in the README.
-- `scripts/install-desktop.sh` checks the requirements and ends with a check that OpenCode Desktop reports the
-  plugin `active`. `--check` runs only that check.
+- `scripts/install-desktop.sh` checks the requirements and verifies that OpenCode Desktop reports the plugin
+  `active` with `gui: true`. `--check` runs only that check.
 - `use-cases.md`.
 
 ### Changed

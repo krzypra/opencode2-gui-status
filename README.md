@@ -21,16 +21,14 @@ Claude Opus 5.5 high │ ctx ▮▯▯ 42k/200k │ $0.310 │ hit 87% ↑ │ R
   wrote it, or `cold`. The time to live is assumed (5 minutes, option `cacheTtlMinutes`).
 - **Copilot**: GitHub Copilot premium requests used this month. Green under 50 %, yellow under 80 %, then red.
 
-The segments are left-aligned, in this order. The working directory of the session and its branch are right-aligned. The bar shows the session that is open. A click on the bar
-opens the **Status** tab in the side region, with the full numbers for the last step, the session, each sub-agent, and the Copilot quota. The tab keeps the width of the side region.
+The segments are left-aligned, in this order. The working directory of the session and its branch are right-aligned. The bar shows the session that is open. Clicking **ctx** or **hit** opens the built-in **Context** tab. Clicking any other segment opens the **Status** tab in the side region, with the full numbers for the last step, the session, each sub-agent, and the Copilot quota.
 
 ## Install
 
 ### Requirements
 
-- Windows with **OpenCode Desktop 2.3 or later**, open when you install.
-- **WSL** (Ubuntu or another distribution) with `git`, `python3`, and [`bun`](https://bun.sh)
-  (`curl -fsSL https://bun.sh/install | bash`).
+- Windows with **OpenCode Desktop 2.6.0 or later** (Rune), open when you install.
+- **WSL** (Ubuntu or another distribution) with `git` and `python3`. (`bun` is needed only to run unit tests.)
 - [`gh`](https://cli.github.com) in WSL, signed in (`gh auth login`) to a GitHub account with Copilot. The plugin
   installs without it, but then the Copilot segment shows "unavailable".
 
@@ -42,8 +40,8 @@ Run this in a WSL terminal:
 git clone https://github.com/krzypra/opencode2-gui-status ~/.local/share/opencode2-gui-status && sh ~/.local/share/opencode2-gui-status/scripts/install-desktop.sh
 ```
 
-The last line of the output must be `OK: the plugin is active.` The status bar then shows at the bottom of the
-OpenCode Desktop window. If it does not show, restart OpenCode Desktop.
+The output must report `opencode-status: active:gui=True`. Approve the `process` and `network` capabilities in
+**Settings → Extensions → Plugins** if prompted. The status bar then shows at the bottom of the OpenCode Desktop window.
 
 To update:
 

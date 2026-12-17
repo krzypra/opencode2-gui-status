@@ -1,30 +1,31 @@
 # PROJECT_HANDOFF.md
 
-**Written:** 2026-12-02. Trust the commands in §9 over this file.
+**Written:** 2026-12-17. Trust the commands in §9 over this file.
 
 ## 1. What this is
 
-An OpenCode Desktop GUI plugin. It adds a status bar at the bottom of the window (Copilot quota, cache hit
-rate, context use, tokens, prompt cache time to live, cost) and a **Status** tab in the side region.
+An OpenCode Desktop GUI plugin (Rune Psychoscript `gui/plugin.toml`). It adds a status bar at the bottom of the
+window (model and effort, context window, cost, cache hit rate, last-step token counts, prompt cache time to live,
+Copilot quota, working directory, and Git branch) and a **Status** tab in the side region.
 **Profile:** `tool`
 
-## 2. Where things stand (2026-11-12)
+## 2. Where things stand (2026-12-17)
 
-- Version 0.5.0. The plugin builds, the tests pass, and the Windows server of OpenCode Desktop 2.2.7 loads it
-  (`state: active`).
-- Not done: the user did not yet confirm the look of the bar and the panel. Not tested: the Copilot quota
-  read through `gh auth token` in WSL, from the Windows main process.
-- Not done: more lines in the bar, per-provider cache time to live.
+- Version 0.6.0. Migrated from legacy Electron `.cjs` to Rune Psychoscript (`gui/plugin.toml`, `gui/app.js`,
+  `gui/init.js`, `gui/metrics.js`).
+- Unit tests pass (8 pass, 0 fail). OpenCode Desktop 2.6.0+ loads the plugin (`state: active`, `features.gui: true`).
+- Clicking `ctx` or `hit` opens the built-in **Context** tab (`context:main`). Clicking other segments toggles the
+  **Status** tab.
+- Not done: per-provider prompt cache time to live.
 
 ## 3. Next actions
 
-1. Get the user's feedback on the bar and the panel, and change `src/window.tsx` and `src/status.css`.
-2. If the Copilot segment shows "unavailable", read its tooltip, and fix the token path in `src/main.ts`.
-3. Check the Sub-agents table against the server: `opencode api get /api/session/<id>`.
+1. Collect visual feedback on the Rune status bar and **Status** tab, and refine `gui/init.js` if needed.
+2. Verify Copilot quota display after approving `process` and `network` capabilities in **Settings → Extensions → Plugins**.
 
 ## 4. Open decisions
 
-- Which more lines or segments the bar gets. Waiting on the user.
+- Which extra segments or lines the status bar needs. Waiting on the user.
 
 ## 5. Repo and data relationships
 
@@ -37,16 +38,17 @@ rate, context use, tokens, prompt cache time to live, cost) and a **Status** tab
 
 | Document | Freshness | Trust |
 |---|---|---|
-| `README.md` | 2026-12-02 | Current for 0.5.0 |
-| `AGENTS.md` | 2026-12-02 | Current |
-| `CHANGELOG.md` | 2026-12-02 | Current |
+| `README.md` | 2026-12-17 | Current for 0.6.0 |
+| `AGENTS.md` | 2026-12-17 | Current |
+| `CHANGELOG.md` | 2026-12-17 | Current |
 | `scripts/README.md` | 2026-12-02 | Current |
 | `use-cases.md` | 2026-12-02 | Current |
-| GUI plugin docs, <https://opencode.ai/docs/build/plugins/gui/> | 2026-12-02 | Source of truth; the API is experimental |
+| GUI plugin docs, <https://opencode.ai/docs/build/plugins/gui/> | 2026-12-17 | Source of truth; the API is experimental |
 
 ## 7. What was fixed during this handoff pass
 
-Nothing. This is the first version.
+- Migrated the plugin to OpenCode Desktop 2.6.0+ Rune Psychoscript (`gui/plugin.toml`), removed the Electron build
+  toolchain, and updated `scripts/install-desktop.sh` and docs.
 
 ## 8. Glossary
 
@@ -60,11 +62,9 @@ Nothing. This is the first version.
 
 ## 9. Sanity-check commands
 
-```
-bun install && bun run check && bun test && bun run build
-sh scripts/install-desktop.sh
-cd /mnt/c && "/mnt/c/Users/kpra/AppData/Roaming/ai.opencode.desktop/cli/2.2.7-x64/opencode-cli.exe" api get /api/plugin
+```sh
+node --check gui/*.js && bun test
+sh scripts/install-desktop.sh --check
 ```
 
-The last command must list `opencode-status` with `"state": {"status": "active"}`. The CLI path changes with
-the app version. Trust the live check over this file.
+The second command must print `opencode-status: active:gui=True`.

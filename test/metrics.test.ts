@@ -1,5 +1,19 @@
 import { describe, expect, test } from "bun:test"
-import { cacheClock, clock, compact, contextTokens, hitPercent, hitTone, usageTone } from "../src/metrics"
+import {
+  cacheClock,
+  clock,
+  compact,
+  contextTokens,
+  duration,
+  effort,
+  hitPercent,
+  hitTone,
+  normalizeTokens,
+  thousands,
+  tildify,
+  usageTone,
+  usd,
+} from "../gui/metrics"
 
 const tokens = (input: number, read: number, write = 0, output = 0, reasoning = 0) => ({
   input,
@@ -15,6 +29,13 @@ describe("hit rate", () => {
     expect(hitPercent(tokens(0, 0, 500))).toBe(0)
     expect(hitPercent(tokens(0, 0))).toBeNull()
     expect(hitPercent(undefined)).toBeNull()
+  })
+
+  test("accepts flat Rune SessionUsage shape", () => {
+    const flat = { input: 100, output: 20, reasoning: 10, cacheRead: 900, cacheWrite: 0 }
+    expect(hitPercent(flat)).toBe(90)
+    expect(contextTokens(flat)).toBe(1030)
+    expect(normalizeTokens(flat)?.cache).toEqual({ read: 900, write: 0 })
   })
 
   test("tones", () => {
@@ -50,10 +71,12 @@ test("formats", () => {
   expect(compact(1_500_000)).toBe("1.5M")
   expect(clock(192_000)).toBe("3:12")
   expect(clock(1)).toBe("0:01")
+  expect(thousands(144131)).toBe("144,131")
+  expect(usd(4.277)).toBe("$4.28")
+  expect(usd(0.0523)).toBe("$0.052")
 })
 
-test("paths and durations", async () => {
-  const { tildify, duration } = await import("../src/metrics")
+test("paths and durations", () => {
   expect(tildify("/home/kpra/projects/x")).toBe("~/projects/x")
   expect(tildify("/home/kpra")).toBe("~")
   expect(tildify("/srv/x")).toBe("/srv/x")
@@ -63,8 +86,7 @@ test("paths and durations", async () => {
   expect(duration(3_700_000)).toBe("1h 1m")
 })
 
-test("effort labels", async () => {
-  const { effort } = await import("../src/metrics")
+test("effort labels", () => {
   expect(effort("default")).toBe("provider default")
   expect(effort("high")).toBe("high")
   expect(effort(undefined)).toBeUndefined()

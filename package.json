@@ -1,23 +1,15 @@
 {
   "name": "opencode-status",
-  "version": "0.5.0",
-  "description": "A status bar for OpenCode Desktop: Copilot premium credits and the routed session's cache and token use.",
+  "version": "0.6.0",
+  "description": "A status bar and details panel for OpenCode Desktop: Copilot premium quota, cache hit rate, prompt cache TTL, context, cost, sub-agents, and Git branch.",
   "private": true,
-  "type": "module",
   "exports": {
-    "./gui-experimental": "./dist/gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
+  "files": [
+    "gui"
+  ],
   "scripts": {
-    "build": "vite build",
-    "test": "bun test",
-    "check": "tsc -p ."
-  },
-  "devDependencies": {
-    "@opencode/plugin": "2.2.7",
-    "@types/node": "^22.0.0",
-    "solid-js": "^1.9.0",
-    "typescript": "^5.0.0",
-    "vite": "^7.0.0",
-    "vite-plugin-solid": "^2.11.0"
+    "test": "bun test"
   }
 }

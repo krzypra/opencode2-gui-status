@@ -1,22 +1,20 @@
 #!/bin/sh
-# Build the plugin in WSL and install it into OpenCode Desktop on Windows.
+# Install (or update) the OpenCode Desktop (Rune) opencode-status plugin on Windows, from WSL.
 #
 #   sh scripts/install-desktop.sh            install, or update after a change
 #   sh scripts/install-desktop.sh --check    only check that the app loads the plugin
 #
 # OpenCode Desktop loads GUI plugins from its own Windows server, which reads only the Windows
-# %USERPROFILE%\.config\opencode\opencode.json. So the script copies the bundle to
-# %USERPROFILE%\.local\share\opencode-status and lists that folder there. The app reloads the
-# plugin when the bundle changes.
+# %USERPROFILE%\.config\opencode\opencode.json. So this script copies package.json + gui/ to
+# %USERPROFILE%\.local\share\opencode-status and lists that folder there. No build step is required.
 #
-# Exit code 0: the plugin is installed and the app reports it "active".
-# Exit code 1: a prerequisite is missing, or the app does not report the plugin "active".
+# Exit code 0: the plugin is installed and the app reports it active with gui: true.
+# Exit code 1: a prerequisite is missing, or the app does not report the plugin active.
 set -e
 src=$(cd "$(dirname "$0")/.." && pwd)
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# Prerequisites.
 [ -n "$WSL_DISTRO_NAME" ] || grep -qi microsoft /proc/version 2>/dev/null || fail "run this script in WSL"
 cmd=$(command -v cmd.exe || echo /mnt/c/Windows/System32/cmd.exe)
 [ -x "$cmd" ] || fail "cmd.exe not found; WSL interop must be on"
@@ -25,20 +23,9 @@ win_home=$(cd /mnt/c 2>/dev/null; "$cmd" /c 'echo %USERPROFILE%' 2>/dev/null | t
 home=$(wslpath "$win_home")
 dest="$home/.local/share/opencode-status"
 cfg="$home/.config/opencode/opencode.json"
-cli=$(ls -d "$home"/AppData/Roaming/ai.opencode.desktop/cli/*/opencode-cli.exe 2>/dev/null | sort -V | tail -1)
-[ -n "$cli" ] || fail "OpenCode Desktop is not installed on Windows (no $home/AppData/Roaming/ai.opencode.desktop/cli/*/opencode-cli.exe)"
-
-check() {
-  # An idle server can answer before it loads the user plugins, so ask up to 6 times.
-  for attempt in 1 2 3 4 5 6; do
-    state=$(plugin_state)
-    [ "$state" = "active" ] && break
-    sleep 5
-  done
-  echo "opencode-status: $state"
-  [ "$state" = "active" ] || fail "the app does not report the plugin active (is OpenCode Desktop running?)"
-  echo "OK: the plugin is active. The status bar shows at the bottom of the OpenCode Desktop window."
-}
+cli=$(ls -d "$home"/AppData/Roaming/rune-opencode.stable/cli/*/opencode-cli.exe \
+            "$home"/AppData/Roaming/ai.opencode.desktop/cli/*/opencode-cli.exe 2>/dev/null | sort -V | tail -1)
+[ -n "$cli" ] || fail "OpenCode Desktop is not installed on Windows"
 
 plugin_state() {
   (cd /mnt/c && timeout 60 "$cli" api get /api/plugin 2>/dev/null) | python3 -c '
@@ -49,28 +36,37 @@ except Exception:
     print("no-answer"); sys.exit()
 for p in data:
     if p.get("id") == "opencode-status":
-        print(p["state"]["status"]); sys.exit()
+        gui = p.get("features", {}).get("gui", False)
+        status = p.get("state", {}).get("status", "unknown")
+        print(f"{status}:gui={gui}"); sys.exit()
 print("not-listed")'
+}
+
+check() {
+  for attempt in 1 2 3 4 5 6; do
+    state=$(plugin_state)
+    [ "$state" = "active:gui=True" ] && break
+    sleep 3
+  done
+  echo "opencode-status: $state"
+  [ "$state" = "active:gui=True" ] || fail "the app does not report the GUI plugin active (is OpenCode Desktop running?)"
+  echo "OK: opencode-status is active. Approve process + network capabilities in Settings > Extensions > Plugins if prompted."
 }
 
 if [ "$1" = "--check" ]; then check; exit 0; fi
 
-command -v bun >/dev/null 2>&1 || fail "bun not found; install it with: curl -fsSL https://bun.sh/install | bash"
 command -v python3 >/dev/null 2>&1 || fail "python3 not found"
 
-cd "$src"
-bun install --silent
-bun run build
+mkdir -p "$dest/gui" "$(dirname "$cfg")"
 
-mkdir -p "$dest/dist" "$(dirname "$cfg")"
-
-# The Windows server stops watching plugin files when it is idle, and then a new bundle is not seen.
-# A request to it loads the plugins again and starts the watchers, so the copy below reloads the plugin.
+# Wake the Windows server so file watchers pick up updated plugin files.
 (cd /mnt/c && timeout 60 "$cli" api get /api/plugin >/dev/null 2>&1) || true
-sleep 2
+sleep 1
 
-cp package.json "$dest/package.json"
-cp dist/gui-experimental.cjs "$dest/dist/gui-experimental.cjs"
+rm -rf "$dest/dist"
+cp "$src/package.json" "$dest/package.json"
+cp "$src/gui/plugin.toml" "$dest/gui/plugin.toml"
+cp "$src/gui/"*.js "$dest/gui/"
 
 python3 - "$cfg" "$win_home\\.local\\share\\opencode-status" <<'PY'
 import json, sys
@@ -92,5 +88,5 @@ with open(path, "w") as f:
 print(f"{path}: opencode-status -> {entry}")
 PY
 
-sleep 3
+sleep 2
 check
